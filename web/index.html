@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分级阴影</title><link rel="stylesheet" href="/assets/workspace.css"></head>
+<body>
+<header><div><p>方向光渲染</p><h1>分级阴影</h1></div><p>用几何参考找出阴影图的误差，点选像素核对所处分级。</p></header>
+<main>
+<div class="toolbar"><button type="button" id="sample">载入示例</button><label class="upload">导入场景 JSON <input id="file" type="file" accept=".json,application/json"></label><button type="button" id="download" disabled>下载报告</button></div>
+<div aria-label="工作区"><div class="controls"><label>画面 <select id="mode"><option value="mapped">阴影图</option><option value="exact">几何参考</option><option value="levels">分级范围</option></select></label><label>过滤邻域 <select id="pcf"><option value="0">单点</option><option value="1">3 × 3</option><option value="2">5 × 5</option></select></label><button id="apply" type="button">更新过滤</button><button id="png" type="button" disabled>下载此画面</button></div><div class="viewport"><canvas id="frame" width="112" height="112" role="img" aria-label="阴影级联渲染画面"></canvas><section class="probe"><h2>取样证据</h2><p id="probe-value"></p><table><thead><tr><th>级距</th><th>纹素宽</th><th>受测</th><th>分歧</th></tr></thead><tbody id="layers"></tbody></table></section></div></div>
+<p id="status" role="status" aria-live="polite"></p>
+<details><summary>编辑素材 JSON</summary><textarea id="input" spellcheck="false" aria-label="素材 JSON"></textarea><button class="primary" type="button" id="evaluate">应用 JSON</button></details>
+</main><script type="module" src="/assets/app.js"></script>
+</body></html>

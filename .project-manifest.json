@@ -1,0 +1,372 @@
+{
+  "project_shape": "fullstack",
+  "name": "分级阴影",
+  "modules": [
+    {
+      "id": "frustum",
+      "path": "domain/frustum.js",
+      "responsibility": "frustum 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "cascades"
+      ]
+    },
+    {
+      "id": "cascade",
+      "path": "domain/cascade.js",
+      "responsibility": "cascade 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "cascades",
+        "spacing"
+      ]
+    },
+    {
+      "id": "atlas",
+      "path": "domain/atlas.js",
+      "responsibility": "atlas 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "cascades",
+        "spacing"
+      ]
+    },
+    {
+      "id": "pixel",
+      "path": "domain/pixel.js",
+      "responsibility": "pixel 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "cascades",
+        "rasters",
+        "pcf",
+        "reference",
+        "bias",
+        "probe",
+        "mismatch"
+      ]
+    },
+    {
+      "id": "raster",
+      "path": "domain/raster.js",
+      "responsibility": "raster 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "rasters",
+        "pcf",
+        "probe",
+        "mismatch"
+      ]
+    },
+    {
+      "id": "shade",
+      "path": "domain/shade.js",
+      "responsibility": "shade, encode 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "rasters",
+        "reference"
+      ]
+    },
+    {
+      "id": "depth-map",
+      "path": "domain/depth-map.js",
+      "responsibility": "depthMap 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "pcf",
+        "spacing"
+      ]
+    },
+    {
+      "id": "filter",
+      "path": "domain/filter.js",
+      "responsibility": "filter 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "pcf",
+        "bias"
+      ]
+    },
+    {
+      "id": "receiver",
+      "path": "domain/receiver.js",
+      "responsibility": "receiver 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "reference",
+        "probe"
+      ]
+    },
+    {
+      "id": "reference",
+      "path": "domain/reference.js",
+      "responsibility": "reference 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "reference",
+        "mismatch",
+        "scene_bounds"
+      ]
+    },
+    {
+      "id": "light-space",
+      "path": "domain/light-space.js",
+      "responsibility": "lightSpace 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "bias"
+      ]
+    },
+    {
+      "id": "pixel-ray",
+      "path": "domain/pixel-ray.js",
+      "responsibility": "pixelRay 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "probe"
+      ]
+    },
+    {
+      "id": "config",
+      "path": "domain/config.js",
+      "responsibility": "config 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "scene_bounds",
+        "invalid_input"
+      ]
+    },
+    {
+      "id": "box-hit",
+      "path": "domain/box-hit.js",
+      "responsibility": "boxHit 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "scene_bounds"
+      ]
+    },
+    {
+      "id": "camera",
+      "path": "domain/camera.js",
+      "responsibility": "camera 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "invalid_input"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "path": "domain/evaluate.js",
+      "responsibility": "evaluate 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "invalid_input"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "cascades",
+      "name": "相机深度分级",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "各级输出深度范围、命中像素及遮挡纹素",
+      "failure": "层次范围错序会造成级间空洞",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 相机深度分级 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "frustum",
+        "cascade",
+        "atlas",
+        "pixel"
+      ],
+      "verification": "node tools/workflows.js cascades"
+    },
+    {
+      "id": "rasters",
+      "name": "比较栅格输出",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "近似和参考均输出 RGB，级别图每像素一个编号",
+      "failure": "尺寸错配会使比较视图坐标失真",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 比较栅格输出 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "pixel",
+        "raster",
+        "shade"
+      ],
+      "verification": "node tools/workflows.js rasters"
+    },
+    {
+      "id": "pcf",
+      "name": "过滤邻域",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "单点和 3 × 3 的样本数与可见度不同",
+      "failure": "邻域数与过滤阶不符会模糊错误区域",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 过滤邻域 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "depth-map",
+        "filter",
+        "pixel",
+        "raster"
+      ],
+      "verification": "node tools/workflows.js pcf"
+    },
+    {
+      "id": "reference",
+      "name": "参考可见性",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "改变过滤和偏置不改变几何参考图",
+      "failure": "参考误用缓存会掩盖近似误差",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 参考可见性 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "receiver",
+        "reference",
+        "pixel",
+        "shade"
+      ],
+      "verification": "node tools/workflows.js reference"
+    },
+    {
+      "id": "bias",
+      "name": "深度比较偏置",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "增大偏置可改变部分阴影可见度",
+      "failure": "偏置单位错误会夸大阴影位移",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 深度比较偏置 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "light-space",
+        "filter",
+        "pixel"
+      ],
+      "verification": "node tools/workflows.js bias"
+    },
+    {
+      "id": "probe",
+      "name": "逐像素诊断",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "命中地面点时报告深度、级别、近似和参考",
+      "failure": "像素坐标错位会将探针归到不同几何",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 逐像素诊断 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "pixel-ray",
+        "receiver",
+        "pixel",
+        "raster"
+      ],
+      "verification": "node tools/workflows.js probe"
+    },
+    {
+      "id": "mismatch",
+      "name": "误差统计",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "近似图与参考图分歧按级归集",
+      "failure": "将背光或未比较点混入分母会压低误差",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 误差统计 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "reference",
+        "pixel",
+        "raster"
+      ],
+      "verification": "node tools/workflows.js mismatch"
+    },
+    {
+      "id": "scene_bounds",
+      "name": "场景变化",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "移除部分盒体改变参考图，空场景被拒绝",
+      "failure": "遗漏场景配置会使参考图使用过期遮挡物",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 场景变化 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "config",
+        "box-hit",
+        "reference"
+      ],
+      "verification": "node tools/workflows.js scene_bounds"
+    },
+    {
+      "id": "spacing",
+      "name": "光域精度",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "增加纹理宽度后各级纹素变细",
+      "failure": "分辨率未传播到光域时误差与设置脱钩",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 光域精度 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "cascade",
+        "depth-map",
+        "atlas"
+      ],
+      "verification": "node tools/workflows.js spacing"
+    },
+    {
+      "id": "invalid_input",
+      "name": "场景参数拒绝",
+      "entry": "POST /api/shadow-split/evaluate",
+      "success": "拒绝未排序的分级切点及越界探针",
+      "failure": "越界探针会显示不可追溯的诊断位置",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 场景参数拒绝 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "config",
+        "camera",
+        "evaluate"
+      ],
+      "verification": "node tools/workflows.js invalid_input"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      {
+        "id": "cascades",
+        "description": "各级输出深度范围、命中像素及遮挡纹素"
+      },
+      {
+        "id": "rasters",
+        "description": "近似和参考均输出 RGB，级别图每像素一个编号"
+      },
+      {
+        "id": "pcf",
+        "description": "单点和 3 × 3 的样本数与可见度不同"
+      },
+      {
+        "id": "reference",
+        "description": "改变过滤和偏置不改变几何参考图"
+      },
+      {
+        "id": "bias",
+        "description": "增大偏置可改变部分阴影可见度"
+      },
+      {
+        "id": "probe",
+        "description": "命中地面点时报告深度、级别、近似和参考"
+      },
+      {
+        "id": "mismatch",
+        "description": "近似图与参考图分歧按级归集"
+      },
+      {
+        "id": "scene_bounds",
+        "description": "移除部分盒体改变参考图，空场景被拒绝"
+      },
+      {
+        "id": "spacing",
+        "description": "增加纹理宽度后各级纹素变细"
+      },
+      {
+        "id": "invalid_input",
+        "description": "拒绝未排序的分级切点及越界探针"
+      }
+    ]
+  }
+}

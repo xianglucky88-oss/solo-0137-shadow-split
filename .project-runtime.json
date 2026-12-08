@@ -1,0 +1,56 @@
+{
+  "project_shape": "fullstack",
+  "language": "JavaScript",
+  "platforms": [
+    "Linux"
+  ],
+  "runtime": "Node.js >=22",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "cascades",
+      "command": "node tools/workflows.js cascades"
+    },
+    {
+      "workflow_id": "rasters",
+      "command": "node tools/workflows.js rasters"
+    },
+    {
+      "workflow_id": "pcf",
+      "command": "node tools/workflows.js pcf"
+    },
+    {
+      "workflow_id": "reference",
+      "command": "node tools/workflows.js reference"
+    },
+    {
+      "workflow_id": "bias",
+      "command": "node tools/workflows.js bias"
+    },
+    {
+      "workflow_id": "probe",
+      "command": "node tools/workflows.js probe"
+    },
+    {
+      "workflow_id": "mismatch",
+      "command": "node tools/workflows.js mismatch"
+    },
+    {
+      "workflow_id": "scene_bounds",
+      "command": "node tools/workflows.js scene_bounds"
+    },
+    {
+      "workflow_id": "spacing",
+      "command": "node tools/workflows.js spacing"
+    },
+    {
+      "workflow_id": "invalid_input",
+      "command": "node tools/workflows.js invalid_input"
+    }
+  ]
+}
