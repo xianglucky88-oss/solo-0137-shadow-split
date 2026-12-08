@@ -13,6 +13,14 @@
 
 生产接口为 `GET /api/shadow-split/sample` 和 `POST /api/shadow-split/evaluate`。三种可比较的画面、每级误差统计、单像素报告和当前画面 PNG。
 
+## 采样预算诊断
+
+`POST /api/shadow-split/sweep` 接收 `{ scene, sampleBudget }`，预算为 1 至 25 的整数，推荐核为空时 `selected` 为 `null`。
+
+同一画面上比较三种过滤核，在完整参考覆盖和采样预算内按误差推荐。 拿覆盖范围不同的误差直接排序会推荐缺失数据的设置。
+
+验证命令为 `npm run verify:http`。
+
 ## 可观察工作流
 
 | 工作流 | 成功结果 | 可见失败判据 | 校验 ID |

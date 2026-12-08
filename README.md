@@ -25,6 +25,12 @@ CPU 渲染。地面与 1 至 24 个轴对齐盒体，1 至 4 个阴影级，分�
 - `POST /api/shadow-split/evaluate` 接收 `Content-Type: application/json` 的版本 1 输入，返回领域报告。
 - 请求正文最大 4 MiB。格式错误返回 400，业务输入不合法返回 422，超过正文大小返回 413。
 
+## 采样预算诊断
+
+在采样预算诊断中填每像素平均采样上限。可逐级查看误亮、误暗和探针可见度，推荐设置可以直接应用到画面。
+
+`POST /api/shadow-split/sweep` 接收 `{ scene, sampleBudget }`，预算为 1 至 25 的整数，推荐核为空时 `selected` 为 `null`。
+
 ## 验证
 
 ```sh

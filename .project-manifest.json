@@ -25,7 +25,8 @@
       "responsibility": "atlas 为相关工作流提供领域规则或计算",
       "used_by": [
         "cascades",
-        "spacing"
+        "spacing",
+        "sweep"
       ]
     },
     {
@@ -39,7 +40,8 @@
         "reference",
         "bias",
         "probe",
-        "mismatch"
+        "mismatch",
+        "sweep"
       ]
     },
     {
@@ -77,7 +79,8 @@
       "responsibility": "filter 为相关工作流提供领域规则或计算",
       "used_by": [
         "pcf",
-        "bias"
+        "bias",
+        "sweep"
       ]
     },
     {
@@ -96,7 +99,8 @@
       "used_by": [
         "reference",
         "mismatch",
-        "scene_bounds"
+        "scene_bounds",
+        "sweep"
       ]
     },
     {
@@ -146,6 +150,14 @@
       "responsibility": "evaluate 为相关工作流提供领域规则或计算",
       "used_by": [
         "invalid_input"
+      ]
+    },
+    {
+      "id": "filter-sweep",
+      "path": "domain/filter-sweep.js",
+      "responsibility": "同一画面上比较三种过滤核，在完整参考覆盖和采样预算内按误差推荐。",
+      "used_by": [
+        "sweep"
       ]
     }
   ],
@@ -323,6 +335,25 @@
         "evaluate"
       ],
       "verification": "node tools/workflows.js invalid_input"
+    },
+    {
+      "id": "sweep",
+      "name": "采样预算诊断",
+      "entry": "POST /api/shadow-split/sweep",
+      "success": "同一画面上比较三种过滤核，在完整参考覆盖和采样预算内按误差推荐。",
+      "failure": "拿覆盖范围不同的误差直接排序会推荐缺失数据的设置。",
+      "steps": [
+        "在采样预算诊断中填每像素平均采样上限。可逐级查看误亮、误暗和探针可见度，推荐设置可以直接应用到画面。",
+        "查看返回值及有效、缺失或异常输入的判定。"
+      ],
+      "module_ids": [
+        "filter-sweep",
+        "pixel",
+        "atlas",
+        "filter",
+        "reference"
+      ],
+      "verification": "npm run verify:http"
     }
   ],
   "complexity": {
@@ -366,6 +397,10 @@
       {
         "id": "invalid_input",
         "description": "拒绝未排序的分级切点及越界探针"
+      },
+      {
+        "id": "sweep",
+        "description": "同一画面上比较三种过滤核，在完整参考覆盖和采样预算内按误差推荐。"
       }
     ]
   }

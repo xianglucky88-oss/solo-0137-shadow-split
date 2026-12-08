@@ -18,16 +18,41 @@ try {
   const post = body => fetch(`${origin}${api}/evaluate`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
   });
-  const result = await post(JSON.stringify(model));
-  assert.equal(result.status, 200);
-  assert.equal((await result.json()).version, 1);
+  const legacy = await post(JSON.stringify(model));
+  assert.equal(legacy.status, 200);
+  assert.equal((await legacy.json()).version, 1);
   const malformed = await post('{');
   assert.equal(malformed.status, 400);
   const invalid = await post('{}');
   assert.equal(invalid.status, 422);
   const missing = await fetch(`${origin}/assets/unknown.js`);
   assert.equal(missing.status, 404);
-  console.log('HTTP 首页、资源、示例、计算与错误处理均通过');
+  const submit = async (operation, input, expected = 200) => {
+    const response = await fetch(`${origin}${api}/${operation}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+    });
+    const data = await response.json();
+    assert.equal(response.status, expected, data.error);
+    return data;
+  };
+  const experiment = (input, expected) => submit('sweep', input, expected);
+  const calculate = input => submit('evaluate', input);
+
+  const result = await experiment({ scene: model, sampleBudget: 1 });
+  assert.equal(result.variants.length, 3);
+  assert.ok(result.receivers > 0);
+  assert.ok(result.variants.slice(1).every(variant => !variant.eligible));
+  assert.equal(result.selected, 0);
+  for (const variant of result.variants) {
+    const baseline = await calculate({ ...model, pcf: variant.radius });
+    assert.equal(variant.probe?.visibility, baseline.probe.lookup.visibility);
+    for (const [i, layer] of variant.layers.entries()) {
+      assert.equal(layer.compared, baseline.stats[i].compared);
+      assert.equal(layer.falseLit + layer.falseShadow, baseline.stats[i].disagreements);
+    }
+  }
+  await experiment({ scene: model, sampleBudget: 0 }, 422);
+  console.log('HTTP 与共享参考、采样预算、逐级偏差和探针一致性通过');
 } finally {
   server.close();
 }
