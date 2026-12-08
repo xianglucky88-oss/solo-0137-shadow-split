@@ -26,7 +26,8 @@
       "used_by": [
         "cascades",
         "spacing",
-        "sweep"
+        "sweep",
+        "allocation"
       ]
     },
     {
@@ -52,7 +53,8 @@
         "rasters",
         "pcf",
         "probe",
-        "mismatch"
+        "mismatch",
+        "allocation"
       ]
     },
     {
@@ -80,7 +82,8 @@
       "used_by": [
         "pcf",
         "bias",
-        "sweep"
+        "sweep",
+        "allocation"
       ]
     },
     {
@@ -100,7 +103,8 @@
         "reference",
         "mismatch",
         "scene_bounds",
-        "sweep"
+        "sweep",
+        "allocation"
       ]
     },
     {
@@ -157,7 +161,24 @@
       "path": "domain/filter-sweep.js",
       "responsibility": "同一画面上比较三种过滤核，在完整参考覆盖和采样预算内按误差推荐。",
       "used_by": [
-        "sweep"
+        "sweep",
+        "allocation"
+      ]
+    },
+    {
+      "id": "cascade-plan",
+      "path": "domain/cascade-plan.js",
+      "responsibility": "建立共享参考和图集，选取预算内组合并渲染实际探针。",
+      "used_by": [
+        "allocation"
+      ]
+    },
+    {
+      "id": "cascade-frontier",
+      "path": "domain/cascade-frontier.js",
+      "responsibility": "合成各级过滤核成本和误差，删除被支配的组合。",
+      "used_by": [
+        "allocation"
       ]
     }
   ],
@@ -354,6 +375,27 @@
         "reference"
       ],
       "verification": "npm run verify:http"
+    },
+    {
+      "id": "allocation",
+      "name": "逐级过滤核预算",
+      "entry": "POST /api/shadow-split/allocation",
+      "success": "复用同一几何参考和图集，组成按实际采样数和参考误差总和排列的非支配方案，在预算内选最小误差方案并渲染。",
+      "failure": "无接收像素、图集覆盖不完整或最便宜的完整方案超过预算时，返回具体原因并扣留渲染。",
+      "steps": [
+        "填写全幅接收面的采样数上限。逐级可选单点、3 × 3 或 5 × 5 核，预览当前选中的逐级组合。",
+        "查看验证结果和相应的拒绝或扣留原因。"
+      ],
+      "module_ids": [
+        "cascade-plan",
+        "cascade-frontier",
+        "filter-sweep",
+        "atlas",
+        "raster",
+        "filter",
+        "reference"
+      ],
+      "verification": "npm run verify:depth"
     }
   ],
   "complexity": {
@@ -401,6 +443,14 @@
       {
         "id": "sweep",
         "description": "同一画面上比较三种过滤核，在完整参考覆盖和采样预算内按误差推荐。"
+      },
+      {
+        "id": "layer-pareto",
+        "description": "每级采样花费和误差可相加，逐级组合保留非支配前沿。"
+      },
+      {
+        "id": "render-allocated-kernels",
+        "description": "选中半径按各级应用到参考对照画面与世界点探针，保持实际采样数可核对。"
       }
     ]
   }

@@ -19,7 +19,7 @@ export function pixel(scene, view, light, atlas, x, y) {
   const query = visibilityQuery(scene, view, light, atlas, x, y);
   if (!query) return { rgb: [34, 48, 60], exact: [34, 48, 60], index: -1, subject: null };
   const { hit, depth, index, exact, facing, point } = query;
-  const lookup = point ? filter(atlas[index], point, scene.pcf, scene.bias) : null;
+  const lookup = point ? filter(atlas[index], point, scene.layerRadii?.[index] ?? scene.pcf, scene.bias) : null;
   const visible = lookup?.visibility;
   return { rgb: shade(hit, light, visible ?? 1).map(encode), exact: shade(hit, light, exact).map(encode), index, subject: hit.id,
     point: hit.point, depth, lookup, reference: exact, disagreement: facing && visible != null ? Math.abs(visible - exact) : null };

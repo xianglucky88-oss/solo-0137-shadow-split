@@ -55,6 +55,10 @@
     {
       "workflow_id": "sweep",
       "command": "npm run verify:http"
+    },
+    {
+      "workflow_id": "allocation",
+      "command": "npm run verify:depth"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { get, rows } from './dom.js';
 import { workspace } from './workspace.js';
 import { experiment } from './experiment.js';
+import { bindAllocation } from './cascade-plan-panel.js';
 
 const renderer = workspace();
 const table = get('experiment-rows');
@@ -23,4 +24,6 @@ experiment(renderer, {
     return `按几何可见度的平均绝对误差选出 ${kernel(radius)}。`;
   },
 });
+
+bindAllocation(renderer);
 await renderer.load();

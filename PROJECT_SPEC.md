@@ -56,3 +56,17 @@
 - `domain/box-hit.js` 通过 `boxHit` 支撑 scene_bounds。
 - `domain/camera.js` 通过 `camera` 支撑 invalid_input。
 - `domain/evaluate.js` 通过 `evaluate` 支撑 invalid_input。
+
+## 逐级过滤核预算
+
+填写全幅接收面的采样数上限。逐级可选单点、3 × 3 或 5 × 5 核，预览当前选中的逐级组合。
+
+`POST /api/shadow-split/allocation` 接收 `{ scene, maxSamples }`。复用同一几何参考和图集，组成按实际采样数和参考误差总和排列的非支配方案，在预算内选最小误差方案并渲染。无接收像素、图集覆盖不完整或最便宜的完整方案超过预算时，返回具体原因并扣留渲染。
+
+- `domain/cascade-plan.js` 建立共享参考和图集，选取预算内组合并渲染实际探针。
+- `domain/cascade-frontier.js` 合成各级过滤核成本和误差，删除被支配的组合。
+
+- 每级采样花费和误差可相加，逐级组合保留非支配前沿。
+- 选中半径按各级应用到参考对照画面与世界点探针，保持实际采样数可核对。
+
+运行 `npm run verify:depth` 通过 HTTP 检验本节规则和边界。

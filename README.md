@@ -31,12 +31,19 @@ CPU 渲染。地面与 1 至 24 个轴对齐盒体，1 至 4 个阴影级，分�
 
 `POST /api/shadow-split/sweep` 接收 `{ scene, sampleBudget }`，预算为 1 至 25 的整数，推荐核为空时 `selected` 为 `null`。
 
+## 逐级过滤核预算
+
+填写全幅接收面的采样数上限。逐级可选单点、3 × 3 或 5 × 5 核，预览当前选中的逐级组合。
+
+`POST /api/shadow-split/allocation` 接收 `{ scene, maxSamples }`。复用同一几何参考和图集，组成按实际采样数和参考误差总和排列的非支配方案，在预算内选最小误差方案并渲染。无接收像素、图集覆盖不完整或最便宜的完整方案超过预算时，返回具体原因并扣留渲染。
+
 ## 验证
 
 ```sh
 npm run build
 npm run verify
 npm run verify:http
+npm run verify:depth
 ```
 
 构建命令校验源码语法并加载服务，工作流命令验证内置示例和输入边界，HTTP 检查从本地服务验证页面、资源、样例、计算和错误响应。独立测试套件延后。详见 [项目规格](PROJECT_SPEC.md)。

@@ -10,20 +10,14 @@ function totals(layers) {
   return layers.map(() => ({ compared: 0, samples: 0, falseLit: 0, falseShadow: 0, error: 0 }));
 }
 
-export function sweepFilters(input) {
-  const scene = config(input?.scene);
-  const { sampleBudget } = input;
-  requireInput(Number.isInteger(sampleBudget) && sampleBudget >= 1 && sampleBudget <= 25, '每个接收像素的平均采样预算须为 1 至 25。');
-  const view = camera(scene);
-  const light = lightSpace(scene.sun);
-  const layers = atlas(view, light, scene);
+export function measureFilters(scene, view, light, layers) {
   const variants = [0, 1, 2].map(radius => ({ radius, layers: totals(layers), probe: null }));
-  let receivers = 0;
+  const receiverCounts = layers.map(() => 0);
   for (let y = 0; y < scene.size; y++) {
     for (let x = 0; x < scene.size; x++) {
       const query = visibilityQuery(scene, view, light, layers, x, y);
       if (!query?.facing || query.index < 0) continue;
-      receivers++;
+      receiverCounts[query.index]++;
       for (const variant of variants) {
         const lookup = filter(layers[query.index], query.point, variant.radius, scene.bias);
         const tally = variant.layers[query.index];
@@ -41,6 +35,18 @@ export function sweepFilters(input) {
       }
     }
   }
+  return { variants, receiverCounts };
+}
+
+export function sweepFilters(input) {
+  const scene = config(input?.scene);
+  const { sampleBudget } = input;
+  requireInput(Number.isInteger(sampleBudget) && sampleBudget >= 1 && sampleBudget <= 25, '每个接收像素的平均采样预算须为 1 至 25。');
+  const view = camera(scene);
+  const light = lightSpace(scene.sun);
+  const layers = atlas(view, light, scene);
+  const { variants, receiverCounts } = measureFilters(scene, view, light, layers);
+  const receivers = receiverCounts.reduce((sum, count) => sum + count, 0);
   for (const variant of variants) {
     const sum = key => variant.layers.reduce((total, layer) => total + layer[key], 0);
     const covered = sum('compared');
